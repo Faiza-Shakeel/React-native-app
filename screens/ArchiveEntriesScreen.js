@@ -9,7 +9,7 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
-
+ 
 export default function ArchiveEntriesScreen({ navigation }) {
   const [archivedEntries, setArchivedEntries] = useState([]);
 
@@ -48,14 +48,14 @@ export default function ArchiveEntriesScreen({ navigation }) {
     <TouchableOpacity
       style={styles.card}
       onPress={() =>
-        navigation.navigate("EntryDetail", { entry: item })
+        navigation.navigate("EntryDetail", { entry: item, archive: true })
       }
     >
       <View style={{ flex: 1 }}>
         <Text style={styles.title}>
           {item.title || "Untitled Entry"}
         </Text>
-        <Text style={styles.date}>{item.date}</Text>
+        <Text style={styles.date}>{item.date}{item.time ? `| ${item.time}` : ""}</Text>
       </View>
 
       <TouchableOpacity onPress={() => restoreEntry(item)}>

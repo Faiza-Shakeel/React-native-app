@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
-
+ 
 export default function SettingsScreen({ navigation }) {
   //  Theme locked
   const handleThemePress = () => {
@@ -106,7 +106,7 @@ export default function SettingsScreen({ navigation }) {
       </TouchableOpacity>
 <TouchableOpacity
   style={styles.option}
-  onPress={() => navigation.navigate("ArchiveEntries")}
+  onPress={() => navigation.navigate("Archive")}
 >
   <Ionicons name="archive-outline" size={22} />
   <Text style={styles.optionText}>Archived Entries</Text>

@@ -8,20 +8,24 @@ import {
   Alert,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
- 
 
-export default function AddEntryScreen({ navigation }) {
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
+export default function AddEntryScreen({ navigation, route }) {
+  const editEntry = route.params?.entry; // Passed entry if editing
+  const isEdit = !!editEntry;
 
-  // Clear inputs every time screen opens
+  const [title, setTitle] = useState(isEdit ? editEntry.title : "");
+  const [content, setContent] = useState(isEdit ? editEntry.content : "");
+
+  // Only clear fields if NOT editing
   useEffect(() => {
     const unsubscribe = navigation.addListener("focus", () => {
-      setTitle("");
-      setContent("");
+      if (!isEdit) {
+        setTitle("");
+        setContent("");
+      }
     });
     return unsubscribe;
-  }, [navigation]);
+  }, [navigation, isEdit]);
 
   const handleSave = async () => {
     if (!title || !content) {
@@ -30,33 +34,42 @@ export default function AddEntryScreen({ navigation }) {
     }
 
     try {
-      // 1️⃣ Get existing entries
       const storedEntries = await AsyncStorage.getItem("entries");
       const entries = storedEntries ? JSON.parse(storedEntries) : [];
 
-      // 2️⃣ Create new entry
-      const newEntry = {
-        id: Date.now().toString(),
-        title,
-        content,
-        date: new Date().toLocaleDateString(),
-      };
+      let updatedEntries;
 
-      // 3️⃣ Save updated entries
-      const updatedEntries = [newEntry, ...entries];
+      if (isEdit) {
+        // ✅ Update the existing entry
+        updatedEntries = entries.map((e) =>
+          e.id === editEntry.id ? { ...e, title, content } : e
+        );
+      } else {
+        // ✅ Add new entry
+         const newEntry = {
+  id: Date.now().toString(),
+  title,
+  content,
+  date: new Date().toLocaleDateString(),
+  time: new Date().toLocaleTimeString(), 
+};
+
+        updatedEntries = [newEntry, ...entries];
+      }
+
       await AsyncStorage.setItem("entries", JSON.stringify(updatedEntries));
 
-      // 4️⃣ Navigate AFTER saving
-      navigation.navigate("Entries");
+      // Navigate to Entries tab
+      navigation.navigate("MainTabs", { screen: "Entries" });
     } catch (error) {
       Alert.alert("Error", "Failed to save entry");
     }
   };
 
   return (
-    
     <View style={styles.container}>
-      <Text style={styles.heading}> Add New Entry</Text>
+      <Text style={styles.heading}>{isEdit ? "Edit Entry" : "Add New Entry"}</Text>
+
       <TextInput
         style={styles.input}
         placeholder="Title"
@@ -73,7 +86,7 @@ export default function AddEntryScreen({ navigation }) {
       />
 
       <TouchableOpacity style={styles.button} onPress={handleSave}>
-        <Text style={styles.buttonText}>Save Entry</Text>
+        <Text style={styles.buttonText}>{isEdit ? "Update Entry" : "Save Entry"}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -81,6 +94,7 @@ export default function AddEntryScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 20, backgroundColor: "#fff" },
+  heading: { fontSize: 22, fontWeight: "bold", marginBottom: 20 },
   input: {
     borderWidth: 1,
     borderColor: "#ccc",
@@ -97,9 +111,5 @@ const styles = StyleSheet.create({
     color: "#fff",
     textAlign: "center",
     fontWeight: "bold",
-  },
-    heading: {
-    
-  fontSize: 22, fontWeight: "bold", marginBottom: 20
   },
 });

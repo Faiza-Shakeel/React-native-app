@@ -5,6 +5,7 @@ import {
   TextInput,
   FlatList,
   StyleSheet,
+  TouchableOpacity,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -13,10 +14,17 @@ export default function SearchScreen({ navigation }) {
   const [entries, setEntries] = useState([]);
   const [results, setResults] = useState([]);
 
+  // Load all entries
   useEffect(() => {
     loadEntries();
   }, []);
 
+  const loadEntries = async () => {
+    const data = await AsyncStorage.getItem("entries");
+    if (data) setEntries(JSON.parse(data));
+  };
+
+  // Filter results as user types
   useEffect(() => {
     if (query.trim() === "") {
       setResults([]);
@@ -30,15 +38,22 @@ export default function SearchScreen({ navigation }) {
     }
   }, [query]);
 
-  const loadEntries = async () => {
-    const data = await AsyncStorage.getItem("entries");
-    if (data) setEntries(JSON.parse(data));
-  };
+  // Render each search result
+  const renderItem = ({ item }) => (
+    <TouchableOpacity
+      style={styles.resultCard}
+      onPress={() => navigation.navigate("EntryDetail", { entry: item })}
+    >
+      <Text style={styles.resultTitle}>{item.title}</Text>
+      <Text style={styles.resultDate}>{item.date}</Text>
+    </TouchableOpacity>
+  );
 
   return (
     <View style={styles.container}>
       <TextInput
         placeholder="Search entries..."
+        
         style={styles.input}
         value={query}
         onChangeText={setQuery}
@@ -52,9 +67,7 @@ export default function SearchScreen({ navigation }) {
         <FlatList
           data={results}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <Text style={styles.result}>{item.title}</Text>
-          )}
+          renderItem={renderItem}
         />
       )}
     </View>
@@ -69,16 +82,29 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 12,
     marginBottom: 15,
+     
   },
   hint: {
     textAlign: "center",
     color: "#9ca3af",
     marginTop: 40,
   },
-  result: {
+  resultCard: {
+   borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: 8,
     padding: 12,
-    borderBottomWidth: 1,
-    borderColor: "#e5e7eb",
+    marginBottom: 15,
+   
+   
+  },
+  resultTitle: {
     fontSize: 16,
+    fontWeight: "600",
+  },
+  resultDate: {
+    fontSize: 12,
+    color: "#6b7280",
+    marginTop: 4,
   },
 });

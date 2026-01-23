@@ -6,12 +6,13 @@ import {
   TouchableOpacity,
   Alert,
 } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+ export default function EntryDetailScreen({ route, navigation }) {
+  const { entry, archive } = route.params; // archive = true if it's from archive
 
-export default function EntryDetailScreen({ route, navigation }) {
-  const { entry } = route.params;
+  const handleDelete = async () => {
+    // Only works if not archive (or you can handle separately if needed)
+    if (archive) return;
 
-  const handleDelete = () => {
     Alert.alert("Delete Entry", "Are you sure you want to delete this entry?", [
       { text: "Cancel" },
       {
@@ -32,27 +33,25 @@ export default function EntryDetailScreen({ route, navigation }) {
     <View style={styles.container}>
       <Text style={styles.title}>{entry.title}</Text>
       <Text style={styles.date}>{entry.date}</Text>
-
       <Text style={styles.content}>{entry.content}</Text>
 
-      <View style={styles.actions}>
-        <TouchableOpacity
-          style={[styles.button, styles.edit]}
-          onPress={() => navigation.navigate("AddEntry", { entry })}
-        >
-          <Text style={styles.buttonText}>Edit</Text>
-        </TouchableOpacity>
+      {/* Conditionally render buttons if not archive */}
+      {!archive && (
+        <View style={styles.actions}>
+          <TouchableOpacity
+            style={[styles.button, styles.edit]}
+            onPress={() => navigation.navigate("AddEntry", { entry })}
+          >
+            <Text style={styles.buttonText}>Edit</Text>
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[styles.button, styles.delete]}
-          onPress={handleDelete}
-        >
-          <Text style={styles.buttonText}>Delete</Text>
-        </TouchableOpacity>
-      </View>
+        
+        </View>
+      )}
     </View>
   );
 }
+
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 20 },

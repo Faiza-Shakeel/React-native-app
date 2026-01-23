@@ -10,7 +10,7 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
-
+import AddButton from "../components/AddButton";
 export default function EntriesScreen({ navigation }) {
   const [entries, setEntries] = useState([]);
 
@@ -25,7 +25,7 @@ export default function EntriesScreen({ navigation }) {
     }, [])
   );
 
-  // 🗑 Delete entry
+  // Delete entry
   const deleteEntry = (id) => {
     Alert.alert("Delete Entry", "Are you sure?", [
       { text: "Cancel" },
@@ -41,7 +41,7 @@ export default function EntriesScreen({ navigation }) {
     ]);
   };
 
-  // 📦 Archive entry
+  // Archive entry
   const archiveEntry = async (entry) => {
     const archived =
       JSON.parse(await AsyncStorage.getItem("archivedEntries")) || [];
@@ -64,7 +64,9 @@ export default function EntriesScreen({ navigation }) {
     >
       <View style={{ flex: 1 }}>
         <Text style={styles.title}>{item.title}</Text>
-        <Text style={styles.date}>{item.date}</Text>
+        <Text style={styles.date}>
+          {item.date} {item.time ? `| ${item.time}` : ""}
+        </Text>
       </View>
 
       {/* Actions */}
@@ -81,24 +83,38 @@ export default function EntriesScreen({ navigation }) {
   );
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.heading}>📚 My Entries</Text>
+     <View style={styles.container}>
+      
+       
+      <View style={styles.contentWrapper}>
+        <Text style={styles.heading}>📚 My Entries</Text>
 
-      {entries.length === 0 ? (
-        <Text style={styles.empty}>No entries yet</Text>
-      ) : (
-        <FlatList
-          data={entries}
-          keyExtractor={(item) => item.id}
-          renderItem={renderItem}
-        />
-      )}
+        {entries.length === 0 ? (
+          <Text style={styles.empty}>No entries yet</Text>
+        ) : (
+          <FlatList
+            data={entries}
+            keyExtractor={(item) => item.id}
+            renderItem={renderItem}  
+          />
+        )}
+      </View>
+
+      
+      <AddButton navigation={navigation} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20 },
+    container: { 
+    flex: 1, 
+    backgroundColor: "#fff" 
+  },
+  contentWrapper: {
+    flex: 1,
+    padding: 20,  
+  },
   heading: { fontSize: 22, fontWeight: "bold", marginBottom: 20 },
 
   entry: {
@@ -123,4 +139,5 @@ const styles = StyleSheet.create({
     marginTop: 40,
     color: "#888",
   },
+
 });

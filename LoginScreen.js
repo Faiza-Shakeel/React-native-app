@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     textAlignVertical: "top",
   },
   loginBtn: {
-    backgroundColor: "#6759ff",
+    backgroundColor: "#118e2e",
     width: "100%",
     height: 60,
     justifyContent: "center",
